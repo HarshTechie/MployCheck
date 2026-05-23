@@ -1,0 +1,72 @@
+:host { display: block; min-width: 480px; max-width: 560px; }
+
+.uf {
+  &__head {
+    padding: 8px 4px 0;
+    margin-bottom: 8px;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(108, 140, 255, 0.18);
+    color: #b6c4ff;
+    box-shadow: inset 0 0 0 1px rgba(108, 140, 255, 0.32);
+    margin-bottom: 12px;
+
+    mat-icon { font-size: 22px; height: 22px; width: 22px; }
+  }
+
+  &__title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  &__subtitle {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  &__body {
+    padding: 0 4px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    @media (max-width: 560px) { grid-template-columns: 1fr; }
+  }
+
+  &__field { width: 100%; }
+
+  &__opt-icon {
+    font-size: 16px;
+    height: 16px;
+    width: 16px;
+    margin-right: 6px;
+    vertical-align: middle;
+    color: #b6c4ff;
+  }
+
+  &__actions {
+    padding: 12px 4px 4px;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 560px) {
+  :host { min-width: 0; width: 100%; }
+}

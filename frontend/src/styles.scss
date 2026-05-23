@@ -1,0 +1,506 @@
+// ─── Angular Material 21 (M3) theming ──────────────────────────────────────
+// M3 emits `--mat-sys-*` CSS variables that respond to `color-scheme`.
+// We use them as the substrate and layer our own `--vf-*` brand tokens on top.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  // Default `color-scheme: dark` — ThemeService flips to `light` via class.
+  color-scheme: dark;
+
+  @include mat.theme((
+    color: (
+      primary:  mat.$violet-palette,
+      tertiary: mat.$azure-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+// ─── VerifyFlow brand tokens (dark default) ────────────────────────────────
+:root {
+  --vf-bg-0:    #0b1020;
+  --vf-bg-1:    #131b33;
+  --vf-bg-2:    #1a2347;
+
+  --vf-fg:      rgba(255, 255, 255, 0.92);
+  --vf-fg-mut:  rgba(255, 255, 255, 0.62);
+  --vf-fg-dim:  rgba(255, 255, 255, 0.45);
+
+  --vf-line:    rgba(255, 255, 255, 0.08);
+  --vf-line-2:  rgba(255, 255, 255, 0.14);
+
+  --vf-accent:  #6c8cff;
+  --vf-accent-2:#8a5cff;
+  --vf-success: #3ddc97;
+  --vf-warning: #ffc857;
+  --vf-danger:  #ff6b6b;
+
+  --vf-radius:    14px;
+  --vf-radius-lg: 18px;
+
+  --vf-glass-bg:     linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
+  --vf-glass-border: 1px solid rgba(255,255,255,0.08);
+  --vf-glass-shadow: 0 18px 50px -22px rgba(0,0,0,0.55);
+}
+
+// ─── Base ──────────────────────────────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: 'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.vf-body {
+  color: var(--vf-fg);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(138, 92, 255, 0.22), transparent 55%),
+    radial-gradient(100% 70% at 0% 100%, rgba(108, 140, 255, 0.18), transparent 55%),
+    linear-gradient(180deg, var(--vf-bg-0) 0%, var(--vf-bg-1) 55%, var(--vf-bg-2) 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+
+::selection { background: rgba(108, 140, 255, 0.45); color: #fff; }
+
+// ─── Scrollbar ─────────────────────────────────────────────────────────────
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.08);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); background-clip: content-box; }
+
+// ─── Boot shimmer (inside <vf-root>, removed when Angular renders) ─────────
+.vf-boot {
+  position: fixed; inset: 0;
+  display: grid; place-items: center;
+}
+.vf-boot__spinner {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.1);
+  border-top-color: var(--vf-accent);
+  animation: vf-spin 0.9s linear infinite;
+}
+@keyframes vf-spin { to { transform: rotate(360deg); } }
+
+// ─── Material overrides — dark surfaces, glassy fields ─────────────────────
+// The .mat-mdc-* class names are stable in Material 21.
+.mat-mdc-form-field {
+  width: 100%;
+
+  .mat-mdc-text-field-wrapper {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-radius: 12px !important;
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  &.mat-focused .mdc-notched-outline__leading,
+  &.mat-focused .mdc-notched-outline__notch,
+  &.mat-focused .mdc-notched-outline__trailing {
+    border-color: var(--vf-accent) !important;
+    border-width: 1.5px !important;
+  }
+
+  .mat-mdc-form-field-icon-prefix { padding: 0 8px 0 4px; color: var(--vf-fg-mut); }
+  .mdc-text-field--outlined .mdc-floating-label { color: var(--vf-fg-mut); }
+  input.mat-mdc-input-element { color: var(--vf-fg); caret-color: var(--vf-accent); }
+}
+
+.mat-mdc-select-panel,
+.mat-mdc-menu-panel,
+.mat-mdc-autocomplete-panel {
+  background: rgba(20, 26, 48, 0.92) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--vf-line) !important;
+  color: var(--vf-fg) !important;
+  border-radius: 12px !important;
+}
+
+.mat-mdc-option .mdc-list-item__primary-text,
+.mat-mdc-menu-item .mdc-list-item__primary-text { color: var(--vf-fg) !important; }
+.mat-mdc-option:hover, .mat-mdc-menu-item:hover { background: rgba(255,255,255,0.05) !important; }
+
+// Buttons — Material 21 uses CSS variables for color; we override the filled+raised+unelevated variants.
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-flat-button.mat-primary,
+.mat-mdc-button-base.mat-primary {
+  --mdc-filled-button-container-color: var(--vf-accent-2);
+  --mdc-filled-button-label-text-color: #fff;
+  background: linear-gradient(135deg, var(--vf-accent), var(--vf-accent-2)) !important;
+  color: #fff !important;
+  box-shadow: 0 12px 30px -12px rgba(108, 140, 255, 0.7) !important;
+}
+.mat-mdc-outlined-button {
+  border-color: var(--vf-line-2) !important;
+  color: var(--vf-fg) !important;
+}
+
+// Snackbar variants
+.vf-snack {
+  --mdc-snackbar-container-color: rgba(20, 26, 48, 0.95) !important;
+  --mdc-snackbar-supporting-text-color: var(--vf-fg) !important;
+  border: 1px solid var(--vf-line);
+  border-radius: 12px !important;
+  backdrop-filter: blur(18px);
+}
+.vf-snack--success { border-color: rgba(61, 220, 151, 0.35) !important; }
+.vf-snack--error   { border-color: rgba(255, 107, 107, 0.35) !important; }
+.vf-snack--info    { border-color: rgba(108, 140, 255, 0.35) !important; }
+
+// Tooltip
+.mat-mdc-tooltip .mdc-tooltip__surface {
+  background: rgba(20, 26, 48, 0.95) !important;
+  color: var(--vf-fg) !important;
+  border: 1px solid var(--vf-line);
+  border-radius: 8px !important;
+  font-size: 12px;
+}
+
+// Paginator
+.mat-mdc-paginator { background: transparent !important; color: var(--vf-fg) !important; }
+
+// ─── Light theme token overrides ────────────────────────────────────────────
+// ThemeService toggles `vf-theme-light` on <html>. Material 21's M3 tokens
+// follow `color-scheme`, so flipping it is enough for Material components;
+// our own `--vf-*` brand tokens swap explicitly below.
+html.vf-theme-light {
+  color-scheme: light;
+
+  // Simple cool-neutral workspace — no lavender wash, no gradient drift.
+  --vf-bg-0: #f6f8fc;
+  --vf-bg-1: #f6f8fc;
+  --vf-bg-2: #f6f8fc;
+
+  --vf-fg:     #0d1224;
+  --vf-fg-mut: #4a5170;
+  --vf-fg-dim: #6b7390;
+
+  --vf-line:   #e3e6ee;
+  --vf-line-2: #d6dae6;
+
+  --vf-accent:  #4858ff;
+  --vf-accent-2:#7a3dff;
+
+  // Cards are SOLID white in light mode — no glass effect.
+  --vf-glass-bg:     #ffffff;
+  --vf-glass-border: 1px solid #e3e6ee;
+  --vf-glass-shadow:
+    0 1px 2px 0 rgba(13, 18, 36, 0.04),
+    0 12px 32px -16px rgba(13, 18, 36, 0.12);
+}
+
+html.vf-theme-light body.vf-body {
+  // Flat soft background — no halos. Cards do the visual lifting.
+  background: #f6f8fc;
+}
+
+html.vf-theme-light {
+  .mat-mdc-form-field {
+    .mat-mdc-text-field-wrapper {
+      background: #ffffff !important;
+      box-shadow: 0 1px 2px -1px rgba(40, 50, 90, 0.08);
+    }
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing { border-color: rgba(13, 18, 36, 0.12) !important; }
+    &.mat-focused .mdc-notched-outline__leading,
+    &.mat-focused .mdc-notched-outline__notch,
+    &.mat-focused .mdc-notched-outline__trailing {
+      border-color: var(--vf-accent) !important;
+      border-width: 1.5px !important;
+    }
+    .mdc-text-field--outlined .mdc-floating-label { color: var(--vf-fg-mut); }
+    input.mat-mdc-input-element { color: var(--vf-fg); caret-color: var(--vf-accent); }
+    .mat-mdc-form-field-icon-prefix { color: var(--vf-fg-mut); }
+  }
+
+  .mat-mdc-select-panel,
+  .mat-mdc-menu-panel,
+  .mat-mdc-autocomplete-panel {
+    background: #ffffff !important;
+    border-color: var(--vf-line) !important;
+    color: var(--vf-fg) !important;
+    box-shadow:
+      0 16px 40px -12px rgba(40, 50, 90, 0.18),
+      0 2px 6px -2px rgba(40, 50, 90, 0.08) !important;
+  }
+  .mat-mdc-option:hover,
+  .mat-mdc-menu-item:hover { background: rgba(13, 18, 36, 0.04) !important; }
+  .mat-mdc-option .mdc-list-item__primary-text,
+  .mat-mdc-menu-item .mdc-list-item__primary-text { color: var(--vf-fg) !important; }
+
+  // Filled / primary buttons — keep gradient but tighten shadow for light bg.
+  .mat-mdc-raised-button.mat-primary,
+  .mat-mdc-unelevated-button.mat-primary,
+  .mat-mdc-flat-button.mat-primary,
+  .mat-mdc-button-base.mat-primary {
+    background: linear-gradient(135deg, var(--vf-accent), var(--vf-accent-2)) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 22px -8px rgba(72, 88, 255, 0.55) !important;
+  }
+
+  .vf-snack {
+    --mdc-snackbar-container-color: #ffffff !important;
+    --mdc-snackbar-supporting-text-color: var(--vf-fg) !important;
+    border-color: var(--vf-line);
+    box-shadow: 0 16px 40px -12px rgba(40, 50, 90, 0.18);
+  }
+
+  .mat-mdc-tooltip .mdc-tooltip__surface {
+    background: #0d1224 !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  ::-webkit-scrollbar-thumb { background: rgba(13, 18, 36, 0.2); background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(13, 18, 36, 0.36); background-clip: content-box; }
+  ::selection { background: rgba(72, 88, 255, 0.22); color: #0d1224; }
+}
+
+// ─── Light-mode rescue ────────────────────────────────────────────────────
+// Components hardcode rgba(255,255,255,...) all over the place. We override
+// aggressively with !important so nothing slips through and shows up as
+// white-on-white. Goal: a clean, readable, "normal" light theme.
+html.vf-theme-light {
+
+  // Kill the dashboard layout's ambient halos + grid completely.
+  .halo, .halo--one, .halo--two, .halo--three, .grid, .grid-overlay {
+    display: none !important;
+  }
+
+  // ── Cards ──────────────────────────────────────────────────────────────
+  .glass-card,
+  vf-glass-card .glass-card,
+  ::ng-deep .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #e3e6ee !important;
+    box-shadow:
+      0 1px 2px 0 rgba(13, 18, 36, 0.04),
+      0 12px 32px -16px rgba(13, 18, 36, 0.12) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-card::after { display: none !important; }
+
+  // ── App layout ────────────────────────────────────────────────────────
+  vf-app-layout, .app, .app__main, .app__content { color: #0d1224 !important; }
+
+  // ── Sidebar ───────────────────────────────────────────────────────────
+  .sb {
+    background: #ffffff !important;
+    border-right: 1px solid #e3e6ee !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    color: #0d1224 !important;
+  }
+  .sb__brand-text {
+    background: linear-gradient(120deg, #0d1224, #4858ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+  }
+  .sb__item            { color: #4a5170 !important; }
+  .sb__item:hover      { background: rgba(72, 88, 255, 0.06) !important; color: #0d1224 !important; }
+  .sb__item--active    {
+    background: linear-gradient(90deg, rgba(72, 88, 255, 0.12), rgba(122, 61, 255, 0.06)) !important;
+    color: #0d1224 !important;
+    box-shadow: inset 0 0 0 1px rgba(72, 88, 255, 0.18) !important;
+  }
+  .sb__item-icon       { color: #6b7390 !important; }
+  .sb__item--active .sb__item-icon { color: #4858ff !important; }
+  .sb__group-label     { color: #6b7390 !important; }
+  .sb__toggle          { background: #f1f3f9 !important; border-color: #e3e6ee !important; color: #4a5170 !important; }
+  .sb__toggle:hover    { background: #e7eaf3 !important; color: #0d1224 !important; }
+
+  // ── Topbar ────────────────────────────────────────────────────────────
+  .tb {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e3e6ee !important;
+    color: #0d1224 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .tb__search          { background: #f1f3f9 !important; border-color: #e3e6ee !important; }
+  .tb__search:focus-within {
+    background: #ffffff !important;
+    border-color: #4858ff !important;
+    box-shadow: 0 0 0 4px rgba(72, 88, 255, 0.12) !important;
+  }
+  .tb__search-icon     { color: #6b7390 !important; }
+  .tb__search input    { color: #0d1224 !important; }
+  .tb__search input::placeholder { color: #6b7390 !important; }
+  .tb__kbd             { background: #f1f3f9 !important; border-color: #e3e6ee !important; color: #4a5170 !important; }
+  .tb__user            { background: #f6f8fc !important; border-color: #e3e6ee !important; color: #0d1224 !important; }
+  .tb__user:hover      { background: #eef1f8 !important; border-color: #d6dae6 !important; }
+  .tb__user-name       { color: #0d1224 !important; }
+  .tb__user-role       { color: #6b7390 !important; }
+  .tb__icon-btn        { color: #4a5170 !important; }
+  .tb__icon-btn:hover  { color: #0d1224 !important; }
+  .tb__chev            { color: #6b7390 !important; }
+
+  // ── Records + Users tables ────────────────────────────────────────────
+  .rt, .ul         { color: #0d1224 !important; }
+  .rt__head, .ul__head { border-bottom-color: #e3e6ee !important; }
+  .rt__title h2, .ul__title h2 { color: #0d1224 !important; }
+  .rt__count, .ul__count { background: #f1f3f9 !important; color: #4a5170 !important; }
+  .rt__search, .ul__search { background: #f1f3f9 !important; border-color: #e3e6ee !important; }
+  .rt__search:focus-within, .ul__search:focus-within {
+    background: #ffffff !important;
+    border-color: #4858ff !important;
+    box-shadow: 0 0 0 4px rgba(72, 88, 255, 0.12) !important;
+  }
+  .rt__search input, .ul__search input { color: #0d1224 !important; }
+  .rt__search mat-icon, .ul__search mat-icon { color: #6b7390 !important; }
+  .rt__paginator, .ul__paginator { border-top-color: #e3e6ee !important; color: #4a5170 !important; }
+
+  .cell-strong, .owner__name, .who__name { color: #0d1224 !important; }
+  .cell-muted, .owner__email, .who__id { color: #4a5170 !important; }
+  .tag { background: #f1f3f9 !important; border-color: #e3e6ee !important; color: #4a5170 !important; }
+  .rt__row:hover, .ul__row:hover { background: #f6f8fc !important; }
+
+  .rt__table ::ng-deep th.mat-mdc-header-cell,
+  .ul__table ::ng-deep th.mat-mdc-header-cell { color: #6b7390 !important; border-bottom-color: #e3e6ee !important; }
+  .rt__table ::ng-deep td.mat-mdc-cell,
+  .ul__table ::ng-deep td.mat-mdc-cell { color: #0d1224 !important; border-bottom-color: #e3e6ee !important; }
+
+  // ── Activity feed ─────────────────────────────────────────────────────
+  .af { color: #0d1224 !important; }
+  .af__title h3   { color: #0d1224 !important; }
+  .af__refresh    { color: #4a5170 !important; }
+  .af__refresh:hover { color: #0d1224 !important; }
+  .af__chip       { background: #f1f3f9 !important; border-color: #e3e6ee !important; color: #4a5170 !important; }
+  .af__chip:hover { background: #e7eaf3 !important; color: #0d1224 !important; }
+  .af__chip--active {
+    background: linear-gradient(135deg, rgba(72, 88, 255, 0.14), rgba(122, 61, 255, 0.08)) !important;
+    color: #0d1224 !important;
+    border-color: rgba(72, 88, 255, 0.3) !important;
+  }
+  .af__item:hover { background: #f6f8fc !important; }
+  .af__message    { color: #1a2347 !important; }
+  .af__actor      { color: #0d1224 !important; }
+  .af__meta       { color: #6b7390 !important; }
+  .af__target     { background: #f1f3f9 !important; border-color: #e3e6ee !important; color: #0d1224 !important; }
+  .af__foot       { border-top-color: #e3e6ee !important; }
+  .af__view-all   { color: #4858ff !important; }
+  .af__live       { color: #047a59 !important; background: #d8f5e8 !important; border-color: #8de0bd !important; }
+
+  // Activity-feed icon bubbles — solid tints with proper contrast on white.
+  .af__icon { background: #ecefff !important; color: #4858ff !important; }
+  .af__item[data-severity='success']  .af__icon { background: #d8f5e8 !important; color: #047a59 !important; }
+  .af__item[data-severity='warning']  .af__icon { background: #fdf0d1 !important; color: #8a5a00 !important; }
+  .af__item[data-severity='critical'] .af__icon { background: #fde2e6 !important; color: #c1304a !important; }
+  .af__empty mat-icon { color: #6b7390 !important; }
+
+  // ── Stat cards ────────────────────────────────────────────────────────
+  .stat          { color: #0d1224 !important; }
+  .stat__label   { color: #6b7390 !important; }
+  .stat__value   { color: #0d1224 !important; }
+  .stat__delta   { color: #4a5170 !important; }
+  .stat__delta small { color: #6b7390 !important; }
+  .stat__delta[data-trend='up']   { color: #047a59 !important; }
+  .stat__delta[data-trend='down'] { color: #c1304a !important; }
+
+  // ── Status chips ──────────────────────────────────────────────────────
+  .status                       { background: #f1f3f9 !important; border-color: #e3e6ee !important; }
+  .status[data-tone='success']  { color: #047a59 !important; background: #d8f5e8 !important; border-color: #8de0bd !important; }
+  .status[data-tone='warn']     { color: #8a5a00 !important; background: #fdf0d1 !important; border-color: #f3d27a !important; }
+  .status[data-tone='danger']   { color: #c1304a !important; background: #fde2e6 !important; border-color: #f4a8b3 !important; }
+
+  // ── Role chips ────────────────────────────────────────────────────────
+  .role-chip                       { background: #ecefff !important; color: #2d3aa8 !important; border-color: #c8d0ff !important; }
+  .role-chip[data-role='ADMIN']    { background: #fff1d4 !important; color: #8a5a00 !important; border-color: #f3d27a !important; }
+
+  // ── Page header ───────────────────────────────────────────────────────
+  .ph__title    { color: #0d1224 !important; }
+  .ph__subtitle { color: #4a5170 !important; }
+  .ph__eyebrow  { color: #6b7390 !important; }
+
+  // ── Buttons / generic overrides ───────────────────────────────────────
+  .overview__refresh, .rl__refresh, .ul__refresh {
+    color: #0d1224 !important;
+    border-color: #d6dae6 !important;
+    background: #ffffff !important;
+  }
+  .overview__refresh:hover, .rl__refresh:hover, .ul__refresh:hover {
+    background: #f6f8fc !important;
+  }
+
+  // ── Profile + Settings page text rescue ───────────────────────────────
+  .card-head__meta h2, .card-head__meta p { color: #0d1224 !important; }
+  .card-head__meta p { color: #4a5170 !important; }
+  .kv dt { color: #6b7390 !important; }
+  .kv dd { color: #0d1224 !important; }
+  .kv dd code { background: #f1f3f9 !important; border-color: #e3e6ee !important; color: #0d1224 !important; }
+  .kv dd code.muted { color: #6b7390 !important; }
+  .muted { color: #4a5170 !important; }
+  h3 { color: #0d1224 !important; }
+  .action strong, .row strong { color: #0d1224 !important; }
+  .action small, .row small { color: #6b7390 !important; }
+
+  // Settings theme picker
+  .theme__opt {
+    background: #ffffff !important;
+    border-color: #e3e6ee !important;
+    color: #0d1224 !important;
+  }
+  .theme__opt:hover { background: #f6f8fc !important; border-color: #d6dae6 !important; }
+  .theme__opt--active {
+    background: linear-gradient(135deg, rgba(72, 88, 255, 0.08), rgba(122, 61, 255, 0.04)) !important;
+    border-color: rgba(72, 88, 255, 0.4) !important;
+    box-shadow: 0 0 0 4px rgba(72, 88, 255, 0.1) !important;
+  }
+  .theme__opt small { color: #6b7390 !important; }
+  .hint { background: #ecefff !important; border-color: #c8d0ff !important; color: #4a5170 !important; }
+  .hint strong { color: #0d1224 !important; }
+
+  // Admin Quick Actions tiles
+  .qa h3, .qa p { color: #0d1224 !important; }
+  .qa p { color: #4a5170 !important; }
+  .qa__tile {
+    background: #f6f8fc !important;
+    border-color: #e3e6ee !important;
+    color: #0d1224 !important;
+  }
+  .qa__tile:hover { background: #eef1f8 !important; border-color: #d6dae6 !important; }
+  .qa__tile small { color: #6b7390 !important; }
+
+  // Profile / dashboard right-rail snapshot
+  .profile h4 { color: #0d1224 !important; }
+  .profile p  { color: #4a5170 !important; }
+
+  // Empty-state component
+  .empty h3 { color: #0d1224 !important; }
+  .empty p, .empty { color: #4a5170 !important; }
+}
+
+// ─── Reduced motion ────────────────────────────────────────────────────────
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

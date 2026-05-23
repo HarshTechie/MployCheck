@@ -1,0 +1,244 @@
+<header class="tb" role="banner">
+  <button
+    class="tb__menu"
+    type="button"
+    mat-icon-button
+    (click)="menuToggle.emit()"
+    aria-label="Toggle navigation menu"
+  >
+    <mat-icon fontIcon="menu"></mat-icon>
+  </button>
+
+  <div class="tb__search-wrap">
+    <div class="tb__search" role="search" [class.tb__search--open]="searchOpen() && hasQuery()">
+      <mat-icon class="tb__search-icon" fontIcon="search"></mat-icon>
+      <input
+        #searchInput
+        type="search"
+        placeholder="Search records, users, categories…"
+        [formControl]="searchControl"
+        (focus)="onSearchFocus()"
+        (blur)="onSearchBlur()"
+        (keydown.enter)="onSearchEnter()"
+        aria-label="Global search"
+        aria-autocomplete="list"
+      />
+      <button
+        *ngIf="searchControl.value"
+        mat-icon-button
+        type="button"
+        class="tb__search-clear"
+        (mousedown)="$event.preventDefault()"
+        (click)="clearSearch($event)"
+        aria-label="Clear search"
+      >
+        <mat-icon fontIcon="close"></mat-icon>
+      </button>
+      <kbd class="tb__kbd" aria-hidden="true">⌘K</kbd>
+    </div>
+
+    <!-- Results dropdown -->
+    <div
+      *ngIf="searchOpen() && hasQuery()"
+      class="tb__results"
+      role="listbox"
+      (mousedown)="$event.preventDefault()"
+    >
+      <div *ngIf="searchLoading() && !hasResults()" class="tb__results-state">
+        <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="2"></mat-progress-spinner>
+        <span>Searching…</span>
+      </div>
+
+      <ng-container *ngIf="!searchLoading() || hasResults()">
+        <ng-container *ngIf="recordResults().length > 0">
+          <div class="tb__results-group">
+            <span class="tb__results-label">
+              <mat-icon fontIcon="fact_check"></mat-icon> Records
+            </span>
+            <button
+              *ngFor="let r of recordResults(); trackBy: trackResult"
+              type="button"
+              class="tb__result"
+              role="option"
+              (click)="selectResult(r)"
+            >
+              <span class="tb__result-icon" data-type="record"><mat-icon fontIcon="description"></mat-icon></span>
+              <div class="tb__result-body">
+                <span class="tb__result-title">{{ r.title }}</span>
+                <span class="tb__result-meta">
+                  {{ r.category }} ·
+                  <span class="tb__result-status" [attr.data-tone]="recordStatusTone(r.status)">
+                    {{ r.status | titlecase }}
+                  </span>
+                  · {{ r.ownerName }}
+                </span>
+              </div>
+              <mat-icon class="tb__result-chev" fontIcon="arrow_forward"></mat-icon>
+            </button>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="userResults().length > 0">
+          <div class="tb__results-group">
+            <span class="tb__results-label">
+              <mat-icon fontIcon="group"></mat-icon> Users
+            </span>
+            <button
+              *ngFor="let u of userResults(); trackBy: trackResult"
+              type="button"
+              class="tb__result"
+              role="option"
+              (click)="selectResult(u)"
+            >
+              <span class="tb__result-icon" data-type="user">{{ u.fullName | initials }}</span>
+              <div class="tb__result-body">
+                <span class="tb__result-title">{{ u.fullName }}</span>
+                <span class="tb__result-meta">@{{ u.userId }} · {{ u.email }}</span>
+              </div>
+              <mat-icon class="tb__result-chev" fontIcon="arrow_forward"></mat-icon>
+            </button>
+          </div>
+        </ng-container>
+
+        <div *ngIf="!hasResults() && !searchLoading()" class="tb__results-state">
+          <mat-icon fontIcon="search_off"></mat-icon>
+          <span>No matches for "{{ searchControl.value }}"</span>
+        </div>
+
+        <footer class="tb__results-foot">
+          <button mat-button type="button" (click)="gotoRecords()">
+            <mat-icon fontIcon="search"></mat-icon>
+            See all results in Records
+          </button>
+        </footer>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="tb__actions">
+    <button
+      mat-icon-button
+      type="button"
+      class="tb__icon-btn tb__theme"
+      (click)="toggleTheme()"
+      [matTooltip]="isLight() ? 'Switch to dark' : 'Switch to light'"
+      [attr.aria-label]="isLight() ? 'Switch to dark theme' : 'Switch to light theme'"
+      [attr.aria-pressed]="isLight()"
+    >
+      <mat-icon [fontIcon]="isLight() ? 'dark_mode' : 'light_mode'"></mat-icon>
+    </button>
+
+    <button
+      mat-icon-button
+      type="button"
+      class="tb__icon-btn tb__bell"
+      [matMenuTriggerFor]="notifMenu"
+      (menuOpened)="onNotificationOpen()"
+      matTooltip="Notifications"
+      aria-label="Notifications"
+    >
+      <mat-icon
+        [matBadge]="unreadCount() > 0 ? (unreadCount() > 9 ? '9+' : unreadCount()) : null"
+        [matBadgeHidden]="unreadCount() === 0"
+        matBadgeColor="warn"
+        matBadgeSize="small"
+        fontIcon="notifications_none"
+      ></mat-icon>
+    </button>
+
+    <mat-menu #notifMenu="matMenu" xPosition="before" class="vf-notif-menu">
+      <div class="notif" (click)="$event.stopPropagation()">
+        <header class="notif__head">
+          <div>
+            <h3>Notifications</h3>
+            <p>Recent workspace activity</p>
+          </div>
+          <button
+            mat-button
+            type="button"
+            class="notif__mark"
+            (click)="markAllRead()"
+            [disabled]="unreadCount() === 0"
+          >
+            Mark all read
+          </button>
+        </header>
+
+        <ng-container *ngIf="!notifLoading(); else notifSkeleton">
+          <div *ngIf="notifications().length === 0" class="notif__empty">
+            <mat-icon fontIcon="notifications_off"></mat-icon>
+            <p>You're all caught up.</p>
+          </div>
+
+          <ol *ngIf="notifications().length > 0" class="notif__list">
+            <li
+              *ngFor="let n of notifications(); trackBy: trackById"
+              class="notif__item"
+              [attr.data-tone]="toneFor(n)"
+            >
+              <span class="notif__icon" aria-hidden="true">
+                <mat-icon [fontIcon]="iconFor(n)"></mat-icon>
+              </span>
+              <div class="notif__body">
+                <p class="notif__msg">
+                  <strong>{{ n.actor.name }}</strong> {{ n.message }}
+                  <span class="notif__target" *ngIf="n.target">{{ n.target.label }}</span>
+                </p>
+                <span class="notif__time">{{ n.createdAt | timeAgo }}</span>
+              </div>
+            </li>
+          </ol>
+        </ng-container>
+        <ng-template #notifSkeleton>
+          <div class="notif__loading">Loading notifications…</div>
+        </ng-template>
+
+        <footer class="notif__foot">
+          <button mat-button type="button" (click)="goToActivity()">
+            View all activity
+            <mat-icon fontIcon="arrow_forward"></mat-icon>
+          </button>
+        </footer>
+      </div>
+    </mat-menu>
+    <button
+      mat-icon-button
+      class="tb__icon-btn"
+      matTooltip="Help & docs"
+      aria-label="Help"
+    >
+      <mat-icon fontIcon="help_outline"></mat-icon>
+    </button>
+
+    <button
+      class="tb__user"
+      type="button"
+      [matMenuTriggerFor]="userMenu"
+      aria-haspopup="menu"
+      *ngIf="user() as u"
+    >
+      <span class="tb__avatar" [attr.data-role]="u.role">
+        <img *ngIf="u.avatarUrl; else initialsTpl" [src]="u.avatarUrl" [alt]="u.fullName" />
+        <ng-template #initialsTpl>{{ u.fullName | initials }}</ng-template>
+      </span>
+      <span class="tb__user-meta">
+        <span class="tb__user-name">{{ u.fullName }}</span>
+        <span class="tb__user-role">{{ u.role === 'ADMIN' ? 'Administrator' : 'General User' }}</span>
+      </span>
+      <mat-icon fontIcon="keyboard_arrow_down" class="tb__chev"></mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu" xPosition="before" class="vf-user-menu">
+      <button mat-menu-item (click)="goToProfile()">
+        <mat-icon fontIcon="person"></mat-icon><span>Profile</span>
+      </button>
+      <button mat-menu-item (click)="goToSettings()">
+        <mat-icon fontIcon="settings"></mat-icon><span>Settings</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="logout()" class="vf-user-menu__danger">
+        <mat-icon fontIcon="logout"></mat-icon><span>Sign out</span>
+      </button>
+    </mat-menu>
+  </div>
+</header>

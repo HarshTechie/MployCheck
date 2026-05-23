@@ -1,0 +1,78 @@
+<section class="st">
+  <vf-page-header
+    eyebrow="Preferences"
+    title="Settings"
+    subtitle="Customize your VerifyFlow experience."
+  ></vf-page-header>
+
+  <vf-glass-card ariaLabel="Appearance">
+    <h3>Appearance</h3>
+    <p class="muted">Choose how VerifyFlow looks. System mode follows your operating system preference.</p>
+
+    <div class="theme">
+      <button
+        *ngFor="let opt of options"
+        type="button"
+        class="theme__opt"
+        [class.theme__opt--active]="mode() === opt.value"
+        (click)="setMode(opt.value)"
+      >
+        <span class="theme__preview" [attr.data-value]="opt.value" aria-hidden="true">
+          <mat-icon [fontIcon]="opt.icon"></mat-icon>
+        </span>
+        <strong>{{ opt.label }}</strong>
+        <small>{{ opt.value === 'system' ? 'Match my device' : 'Always ' + opt.label.toLowerCase() }}</small>
+        <span class="theme__check" *ngIf="mode() === opt.value" aria-hidden="true">
+          <mat-icon fontIcon="check_circle"></mat-icon>
+        </span>
+      </button>
+    </div>
+
+    <p class="hint">
+      <mat-icon fontIcon="info"></mat-icon>
+      Currently rendering: <strong>{{ resolved() | titlecase }}</strong>
+    </p>
+  </vf-glass-card>
+
+  <vf-glass-card ariaLabel="Notifications">
+    <h3>Notifications</h3>
+    <p class="muted">Control how you're notified about workspace activity.</p>
+
+    <div class="row">
+      <div>
+        <strong>Toast notifications</strong>
+        <small>Get an in-app toast when records are verified or rejected.</small>
+      </div>
+      <mat-slide-toggle disabled checked color="primary"></mat-slide-toggle>
+    </div>
+
+    <div class="row">
+      <div>
+        <strong>Email digests</strong>
+        <small>Receive a weekly summary of workspace activity (coming soon).</small>
+      </div>
+      <mat-slide-toggle disabled color="primary"></mat-slide-toggle>
+    </div>
+  </vf-glass-card>
+
+  <vf-glass-card ariaLabel="Workspace">
+    <h3>Workspace</h3>
+    <p class="muted">Workspace-wide preferences for your account.</p>
+
+    <div class="row">
+      <div>
+        <strong>Compact density</strong>
+        <small>Use a denser layout that fits more data on screen (coming soon).</small>
+      </div>
+      <mat-slide-toggle disabled color="primary"></mat-slide-toggle>
+    </div>
+
+    <div class="row">
+      <div>
+        <strong>Show animations</strong>
+        <small>Disable to reduce motion (overridden by your OS preference).</small>
+      </div>
+      <mat-slide-toggle disabled checked color="primary"></mat-slide-toggle>
+    </div>
+  </vf-glass-card>
+</section>

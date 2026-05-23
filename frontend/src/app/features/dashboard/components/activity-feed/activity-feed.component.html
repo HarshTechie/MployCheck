@@ -1,0 +1,91 @@
+<vf-glass-card [flush]="true" ariaLabel="Activity feed">
+  <section class="af">
+    <header class="af__head">
+      <div class="af__title">
+        <h3>Activity</h3>
+        <span class="af__live" [class.af__live--idle]="loading()" matTooltip="Live · auto-refresh">
+          <span class="af__pulse" aria-hidden="true"></span>
+          <span>Live</span>
+        </span>
+      </div>
+      <button
+        mat-icon-button
+        class="af__refresh"
+        type="button"
+        (click)="refresh()"
+        aria-label="Refresh activity"
+        matTooltip="Refresh"
+      >
+        <mat-icon fontIcon="refresh"></mat-icon>
+      </button>
+    </header>
+
+    <div class="af__filters" role="tablist">
+      <button
+        *ngFor="let f of filters"
+        type="button"
+        role="tab"
+        class="af__chip"
+        [class.af__chip--active]="active() === f.value"
+        [attr.aria-selected]="active() === f.value"
+        (click)="setFilter(f.value)"
+      >
+        <mat-icon [fontIcon]="f.icon"></mat-icon>
+        <span>{{ f.label }}</span>
+      </button>
+    </div>
+
+    <ol class="af__list" *ngIf="!loading(); else skeletonTpl">
+      <li
+        *ngFor="let event of filtered(); trackBy: trackById"
+        class="af__item"
+        [attr.data-severity]="visual(event).severity"
+      >
+        <span class="af__icon" aria-hidden="true">
+          <mat-icon [fontIcon]="visual(event).icon"></mat-icon>
+        </span>
+
+        <div class="af__body">
+          <p class="af__message">
+            <span class="af__actor">{{ event.actor.name }}</span>
+            {{ event.message }}
+            <a *ngIf="event.target" class="af__target">{{ event.target.label }}</a>
+          </p>
+          <div class="af__meta">
+            <span class="af__avatar" *ngIf="!event.actor.avatarUrl">
+              {{ event.actor.name | initials }}
+            </span>
+            <img
+              *ngIf="event.actor.avatarUrl"
+              class="af__avatar af__avatar--img"
+              [src]="event.actor.avatarUrl"
+              [alt]="event.actor.name"
+            />
+            <span class="af__time">{{ event.createdAt | timeAgo }}</span>
+          </div>
+        </div>
+      </li>
+
+      <li *ngIf="isEmpty()" class="af__empty">
+        <mat-icon fontIcon="inbox"></mat-icon>
+        <p>No activity in this category yet.</p>
+      </li>
+    </ol>
+
+    <ng-template #skeletonTpl>
+      <ol class="af__list">
+        <li *ngFor="let _ of skeletonRows" class="af__item af__item--skeleton">
+          <vf-skeleton width="32px" height="32px" radius="10px"></vf-skeleton>
+          <div class="af__body">
+            <vf-skeleton width="80%" height="12px"></vf-skeleton>
+            <vf-skeleton width="40%" height="10px"></vf-skeleton>
+          </div>
+        </li>
+      </ol>
+    </ng-template>
+
+    <footer class="af__foot">
+      <a class="af__view-all" routerLink="/app/activity">View all activity</a>
+    </footer>
+  </section>
+</vf-glass-card>

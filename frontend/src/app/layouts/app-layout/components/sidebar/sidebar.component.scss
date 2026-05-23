@@ -1,0 +1,192 @@
+:host {
+  display: block;
+  // Reserve layout space so the main content sits to the right of the sidebar.
+  width: var(--vf-sb-w, 248px);
+  flex-shrink: 0;
+  transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:host(.app__sidebar--collapsed) {
+  width: var(--vf-sb-w-collapsed, 76px);
+}
+
+.sb {
+  --w: 248px;
+  --w-collapsed: 76px;
+
+  width: var(--w);
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: rgba(255, 255, 255, 0.85);
+  transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms ease;
+  z-index: 5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &--collapsed {
+    width: var(--w-collapsed);
+    .sb__item { justify-content: center; padding: 10px; }
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 18px;
+    position: relative;
+  }
+
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6c8cff 0%, #8a5cff 100%);
+    box-shadow: 0 8px 22px -10px rgba(108, 140, 255, 0.7);
+    color: #fff;
+
+    mat-icon { font-size: 22px; height: 22px; width: 22px; }
+  }
+
+  &__brand-text {
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    background: linear-gradient(120deg, #fff, #c5cbff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  &__toggle {
+    margin-left: auto;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+
+    &:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    mat-icon { font-size: 18px; height: 18px; width: 18px; }
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &--bottom { margin-top: auto; }
+  }
+
+  &__group-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+    margin: 14px 10px 6px;
+  }
+
+  &__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    &--active {
+      color: #fff;
+      background: linear-gradient(
+        90deg,
+        rgba(108, 140, 255, 0.22),
+        rgba(138, 92, 255, 0.12)
+      );
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+      .sb__item-indicator {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+      .sb__item-icon { color: #b6c4ff; }
+    }
+  }
+
+  &__item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    color: rgba(255, 255, 255, 0.65);
+
+    mat-icon { font-size: 20px; height: 20px; width: 20px; }
+  }
+
+  &__item-label { flex: 1; }
+
+  &__item-badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(108, 140, 255, 0.22);
+    color: #c8d2ff;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  &__item-indicator {
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    transform: translateY(-50%) scaleY(0.4);
+    width: 3px;
+    height: 22px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #8a5cff, #6c8cff);
+    opacity: 0;
+    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (max-width: 1024px) {
+  :host { --vf-sb-w: 220px; width: var(--vf-sb-w); }
+  .sb { --w: 220px; }
+}
+
+@media (max-width: 768px) {
+  // On mobile the sidebar becomes an overlay drawer — the host shouldn't
+  // reserve any grid space, and the drawer slides in/out via transform.
+  :host { width: 0 !important; }
+
+  .sb {
+    transform: translateX(-100%);
+    &:not(.sb--collapsed) { transform: translateX(0); }
+  }
+}

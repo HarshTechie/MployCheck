@@ -1,0 +1,23 @@
+<div class="app" [class.app--collapsed]="collapsed()" [class.app--mobile-open]="mobileOpen()">
+  <div class="app__bg" aria-hidden="true">
+    <span class="halo halo--one"></span>
+    <span class="halo halo--two"></span>
+    <span class="grid"></span>
+  </div>
+
+  <vf-sidebar
+    class="app__sidebar"
+    [class.app__sidebar--collapsed]="collapsed()"
+    [collapsed]="collapsed()"
+    (collapsedChange)="collapsed.set($event)"
+  ></vf-sidebar>
+
+  <div class="app__scrim" (click)="closeMobile()" aria-hidden="true"></div>
+
+  <div class="app__main">
+    <vf-topbar (menuToggle)="toggleSidebar()"></vf-topbar>
+    <main class="app__content" tabindex="-1">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

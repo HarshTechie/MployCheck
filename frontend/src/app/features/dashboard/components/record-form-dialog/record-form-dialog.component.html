@@ -1,0 +1,75 @@
+<form class="rf" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="rf__head">
+    <span class="rf__icon" aria-hidden="true">
+      <mat-icon [fontIcon]="mode === 'create' ? 'note_add' : 'edit_note'"></mat-icon>
+    </span>
+    <h2 mat-dialog-title class="rf__title">
+      {{ mode === 'create' ? 'Submit new record' : 'Edit record' }}
+    </h2>
+    <p class="rf__subtitle">
+      {{
+        mode === 'create'
+          ? 'A new record starts as Pending until an administrator reviews it.'
+          : isAdmin
+          ? 'Update record details or change verification status.'
+          : 'Update record details. You can only edit while it is still pending.'
+      }}
+    </p>
+  </div>
+
+  <mat-dialog-content class="rf__body">
+    <mat-form-field appearance="outline" class="rf__field">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" autocomplete="off" placeholder="e.g. Passport scan" />
+      <mat-icon matPrefix fontIcon="title"></mat-icon>
+      <mat-error *ngIf="hasError('title', 'required')">Title is required.</mat-error>
+      <mat-error *ngIf="hasError('title', 'minlength')">Too short.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="rf__field">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="category">
+        <mat-option *ngFor="let c of categories" [value]="c">{{ c }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="hasError('category', 'required')">Category is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="rf__field">
+      <mat-label>Description (optional)</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="3"
+        placeholder="Short note for the reviewer…"
+      ></textarea>
+      <mat-error *ngIf="hasError('description', 'maxlength')">Too long.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field
+      *ngIf="mode === 'edit' && isAdmin"
+      appearance="outline"
+      class="rf__field"
+    >
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="PENDING">Pending</mat-option>
+        <mat-option value="VERIFIED">Verified</mat-option>
+        <mat-option value="REJECTED">Rejected</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="rf__actions">
+    <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+      <ng-container *ngIf="!submitting(); else loading">
+        <mat-icon [fontIcon]="mode === 'create' ? 'send' : 'save'"></mat-icon>
+        <span>{{ mode === 'create' ? 'Submit record' : 'Save changes' }}</span>
+      </ng-container>
+      <ng-template #loading>
+        <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
+        <span>Saving…</span>
+      </ng-template>
+    </button>
+  </mat-dialog-actions>
+</form>

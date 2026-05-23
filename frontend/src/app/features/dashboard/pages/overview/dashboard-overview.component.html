@@ -1,0 +1,88 @@
+<section class="overview" [@sectionEnter]>
+  <vf-page-header
+    eyebrow="Overview"
+    [title]="(user()?.fullName ? greeting() + ', ' + user()!.fullName.split(' ')[0] : 'Dashboard')"
+    subtitle="Here's what's happening across your workspace today."
+    data-anim
+  >
+    <button mat-stroked-button class="overview__refresh" (click)="refresh()" aria-label="Refresh">
+      <mat-icon fontIcon="refresh"></mat-icon>
+      <span>Refresh</span>
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      class="overview__cta"
+      (click)="openCreate()"
+    >
+      <mat-icon fontIcon="add"></mat-icon>
+      <span>New record</span>
+    </button>
+  </vf-page-header>
+
+  <!-- KPI row -->
+  <div class="overview__kpis" data-anim>
+    <vf-analytics-grid
+      [summary]="summary()"
+      [loading]="summaryLoading()"
+    ></vf-analytics-grid>
+  </div>
+
+  <!-- Two-column area -->
+  <div class="overview__split" data-anim>
+    <div class="overview__col overview__col--main">
+      <vf-records-table
+        [records]="records()"
+        [total]="recordsTotal()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [loading]="recordsLoading()"
+        [searchControl]="searchControl"
+        [statusControl]="statusControl"
+        (page)="onPage($event)"
+        (view)="onView($event)"
+        (edit)="onEdit($event)"
+        (remove)="onRemove($event)"
+        (create)="openCreate()"
+      ></vf-records-table>
+    </div>
+
+    <aside class="overview__col overview__col--side">
+      <!-- Profile snapshot — visible to everyone -->
+      <vf-glass-card ariaLabel="Profile">
+        <div class="profile" *ngIf="user() as u; else profileSkeleton">
+          <span class="profile__avatar" [attr.data-role]="u.role">
+            <ng-container *ngIf="u.avatarUrl; else inits">
+              <img [src]="u.avatarUrl" [alt]="u.fullName" />
+            </ng-container>
+            <ng-template #inits>{{ u.fullName.charAt(0) }}</ng-template>
+          </span>
+          <div class="profile__meta">
+            <h4>{{ u.fullName }}</h4>
+            <p>{{ u.email }}</p>
+            <span class="profile__chip" [attr.data-role]="u.role">
+              <mat-icon [fontIcon]="u.role === 'ADMIN' ? 'shield_person' : 'person'"></mat-icon>
+              {{ u.role === 'ADMIN' ? 'Administrator' : 'General User' }}
+            </span>
+          </div>
+        </div>
+        <ng-template #profileSkeleton>
+          <div class="profile">
+            <vf-skeleton width="56px" height="56px" radius="16px"></vf-skeleton>
+            <div class="profile__meta">
+              <vf-skeleton width="140px" height="14px"></vf-skeleton>
+              <vf-skeleton width="180px" height="12px"></vf-skeleton>
+              <vf-skeleton width="120px" height="22px" radius="999px"></vf-skeleton>
+            </div>
+          </div>
+        </ng-template>
+      </vf-glass-card>
+
+      <!-- Live activity stream — visible to all roles -->
+      <vf-activity-feed></vf-activity-feed>
+
+      <!-- Admin-only widget -->
+      <vf-admin-quick-actions *vfHasRole="'ADMIN'"></vf-admin-quick-actions>
+    </aside>
+  </div>
+</section>

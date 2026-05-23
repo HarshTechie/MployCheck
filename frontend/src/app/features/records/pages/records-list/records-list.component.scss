@@ -1,0 +1,18 @@
+:host { display: block; }
+
+.rl {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+
+  &__refresh {
+    color: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    &:hover { background: rgba(255, 255, 255, 0.08); }
+  }
+
+  &__cta mat-icon { margin-right: 4px; }
+}

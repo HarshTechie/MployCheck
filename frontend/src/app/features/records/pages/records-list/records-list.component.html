@@ -1,0 +1,31 @@
+<section class="rl">
+  <vf-page-header
+    eyebrow="Workspace"
+    title="Records"
+    subtitle="Submit, search, and track verification records across the workspace."
+  >
+    <button mat-stroked-button class="rl__refresh" (click)="refresh()">
+      <mat-icon fontIcon="refresh"></mat-icon>
+      <span>Refresh</span>
+    </button>
+    <button mat-flat-button color="primary" class="rl__cta" (click)="openCreate()">
+      <mat-icon fontIcon="add"></mat-icon>
+      <span>New record</span>
+    </button>
+  </vf-page-header>
+
+  <vf-records-table
+    [records]="records()"
+    [total]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [loading]="loading()"
+    [searchControl]="searchControl"
+    [statusControl]="statusControl"
+    (page)="onPage($event)"
+    (view)="onView($event)"
+    (edit)="onEdit($event)"
+    (remove)="onRemove($event)"
+    (create)="openCreate()"
+  ></vf-records-table>
+</section>

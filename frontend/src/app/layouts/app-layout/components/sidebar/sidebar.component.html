@@ -1,0 +1,53 @@
+<aside class="sb" [class.sb--collapsed]="collapsed" aria-label="Primary navigation">
+  <div class="sb__brand">
+    <span class="sb__logo" aria-hidden="true"><mat-icon fontIcon="verified"></mat-icon></span>
+    <span class="sb__brand-text" *ngIf="!collapsed">VerifyFlow</span>
+    <button
+      class="sb__toggle"
+      type="button"
+      (click)="toggle()"
+      [matTooltip]="collapsed ? 'Expand' : 'Collapse'"
+      matTooltipPosition="right"
+      [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+    >
+      <mat-icon [fontIcon]="collapsed ? 'chevron_right' : 'chevron_left'"></mat-icon>
+    </button>
+  </div>
+
+  <nav class="sb__group">
+    <p class="sb__group-label" *ngIf="!collapsed">Workspace</p>
+    <ng-container *ngFor="let item of primary">
+      <a
+        *vfHasRole="item.roles"
+        class="sb__item"
+        [routerLink]="item.route"
+        routerLinkActive="sb__item--active"
+        [matTooltip]="collapsed ? item.label : ''"
+        matTooltipPosition="right"
+      >
+        <span class="sb__item-icon"><mat-icon [fontIcon]="item.icon"></mat-icon></span>
+        <span class="sb__item-label" *ngIf="!collapsed">{{ item.label }}</span>
+        <span class="sb__item-badge" *ngIf="!collapsed && item.badge">{{ item.badge }}</span>
+        <span class="sb__item-indicator" aria-hidden="true"></span>
+      </a>
+    </ng-container>
+  </nav>
+
+  <nav class="sb__group sb__group--bottom">
+    <p class="sb__group-label" *ngIf="!collapsed">Account</p>
+    <ng-container *ngFor="let item of secondary">
+      <a
+        *vfHasRole="item.roles"
+        class="sb__item"
+        [routerLink]="item.route"
+        routerLinkActive="sb__item--active"
+        [matTooltip]="collapsed ? item.label : ''"
+        matTooltipPosition="right"
+      >
+        <span class="sb__item-icon"><mat-icon [fontIcon]="item.icon"></mat-icon></span>
+        <span class="sb__item-label" *ngIf="!collapsed">{{ item.label }}</span>
+        <span class="sb__item-indicator" aria-hidden="true"></span>
+      </a>
+    </ng-container>
+  </nav>
+</aside>

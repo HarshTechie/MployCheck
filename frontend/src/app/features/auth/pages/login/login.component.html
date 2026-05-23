@@ -1,0 +1,151 @@
+<section class="auth-shell">
+  <div class="auth-shell__backdrop" aria-hidden="true">
+    <span class="blob blob--one"></span>
+    <span class="blob blob--two"></span>
+    <span class="blob blob--three"></span>
+    <span class="grid-overlay"></span>
+  </div>
+
+  <article
+    class="auth-card"
+    [@cardEnter]
+    [@errorShake]="shakeState()"
+    role="form"
+    aria-labelledby="loginTitle"
+  >
+    <header class="auth-card__head" [@staggerFields]>
+      <div class="brand" data-stagger>
+        <span class="brand__mark" aria-hidden="true">
+          <mat-icon fontIcon="verified"></mat-icon>
+        </span>
+        <div class="brand__text">
+          <h1 id="loginTitle">VerifyFlow</h1>
+          <p>Sign in to your workspace</p>
+        </div>
+      </div>
+
+      <p class="auth-card__sub" data-stagger>
+        Choose your access role and continue securely with JWT.
+      </p>
+    </header>
+
+    <form
+      class="auth-form"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+      autocomplete="on"
+      [@staggerFields]
+    >
+      <!-- User ID -->
+      <mat-form-field appearance="outline" class="auth-form__field" data-stagger>
+        <mat-label>User ID</mat-label>
+        <mat-icon matPrefix fontIcon="badge"></mat-icon>
+        <input
+          matInput
+          type="text"
+          formControlName="userId"
+          autocomplete="username"
+          spellcheck="false"
+          autocapitalize="off"
+          placeholder="e.g. neha.k"
+        />
+        <mat-error *ngIf="hasError('userId', 'required')">User ID is required.</mat-error>
+        <mat-error *ngIf="hasError('userId', 'minlength')">Use at least 3 characters.</mat-error>
+        <mat-error *ngIf="hasError('userId', 'userId')">
+          Only letters, digits, dot, dash and underscore are allowed.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Password -->
+      <mat-form-field appearance="outline" class="auth-form__field" data-stagger>
+        <mat-label>Password</mat-label>
+        <mat-icon matPrefix fontIcon="lock"></mat-icon>
+        <input
+          matInput
+          [type]="hidePassword() ? 'password' : 'text'"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="togglePassword($event)"
+          [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+          [attr.aria-pressed]="!hidePassword()"
+          [matTooltip]="hidePassword() ? 'Show password' : 'Hide password'"
+        >
+          <mat-icon [fontIcon]="hidePassword() ? 'visibility' : 'visibility_off'"></mat-icon>
+        </button>
+        <mat-error *ngIf="hasError('password', 'required')">Password is required.</mat-error>
+        <mat-error *ngIf="hasError('password', 'minlength')">
+          Password must be at least 6 characters.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Role -->
+      <mat-form-field appearance="outline" class="auth-form__field" data-stagger>
+        <mat-label>Sign in as</mat-label>
+        <mat-icon matPrefix fontIcon="workspaces"></mat-icon>
+        <mat-select formControlName="role" panelClass="vf-select-panel">
+          <mat-select-trigger>
+            <ng-container *ngIf="form.controls.role.value as r">
+              <mat-icon
+                class="role-trigger-icon"
+                [fontIcon]="r === 'ADMIN' ? 'shield_person' : 'person'"
+              ></mat-icon>
+              {{ r === 'ADMIN' ? 'Administrator' : 'General User' }}
+            </ng-container>
+          </mat-select-trigger>
+          <mat-option *ngFor="let r of roles" [value]="r.value">
+            <mat-icon [fontIcon]="r.icon" class="role-option-icon"></mat-icon>
+            <span>{{ r.label }}</span>
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="hasError('role', 'required')">Please choose a role.</mat-error>
+      </mat-form-field>
+
+      <!-- Remember + Forgot -->
+      <div class="auth-form__row" data-stagger>
+        <mat-checkbox color="primary" formControlName="remember">Remember me</mat-checkbox>
+        <a class="link" routerLink="/auth/forgot-password" tabindex="0">Forgot password?</a>
+      </div>
+
+      <!-- Submit -->
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        class="auth-form__submit"
+        [disabled]="submitting()"
+        data-stagger
+      >
+        <ng-container *ngIf="!submitting(); else loadingTpl">
+          <span>Sign in</span>
+          <mat-icon iconPositionEnd fontIcon="arrow_forward"></mat-icon>
+        </ng-container>
+        <ng-template #loadingTpl>
+          <mat-progress-spinner
+            mode="indeterminate"
+            diameter="20"
+            strokeWidth="3"
+          ></mat-progress-spinner>
+          <span>Signing in…</span>
+        </ng-template>
+      </button>
+
+      <div class="auth-form__divider" data-stagger>
+        <mat-divider></mat-divider>
+        <span>secured by JWT</span>
+        <mat-divider></mat-divider>
+      </div>
+
+      <p class="auth-form__foot" data-stagger>
+        Don't have an account?
+        <a class="link" routerLink="/auth/register">Create one</a>
+      </p>
+    </form>
+  </article>
+</section>

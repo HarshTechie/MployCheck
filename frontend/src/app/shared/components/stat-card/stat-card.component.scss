@@ -1,0 +1,89 @@
+:host {
+  display: block;
+}
+
+.stat {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 14px;
+  min-height: 140px;
+
+  // accent palette — drives icon + spark + delta colors
+  --accent: #6c8cff;
+
+  &[data-accent='indigo']  { --accent: #7c8cff; }
+  &[data-accent='emerald'] { --accent: #3ddc97; }
+  &[data-accent='amber']   { --accent: #ffc857; }
+  &[data-accent='rose']    { --accent: #ff7a90; }
+
+  color: rgba(255, 255, 255, 0.92);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+
+    mat-icon { font-size: 20px; height: 20px; width: 20px; }
+  }
+
+  &__label {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+    font-weight: 600;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__value {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+  }
+
+  &__delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+
+    mat-icon { font-size: 16px; height: 16px; width: 16px; }
+    small { color: rgba(255, 255, 255, 0.45); font-weight: 500; }
+
+    &[data-trend='up']   { color: #6ee7b7; }
+    &[data-trend='down'] { color: #fda4af; }
+  }
+
+  &__spark {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 50%;
+    height: 56px;
+    color: var(--accent);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+}

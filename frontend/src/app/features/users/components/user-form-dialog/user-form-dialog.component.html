@@ -1,0 +1,108 @@
+<form class="uf" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="uf__head">
+    <span class="uf__icon" aria-hidden="true">
+      <mat-icon [fontIcon]="mode === 'create' ? 'person_add' : 'edit'"></mat-icon>
+    </span>
+    <h2 mat-dialog-title class="uf__title">
+      {{ mode === 'create' ? 'Add new user' : 'Edit user' }}
+    </h2>
+    <p class="uf__subtitle">
+      {{ mode === 'create' ? 'Provision a new workspace member with role-based access.' : 'Update profile, role, or status.' }}
+    </p>
+  </div>
+
+  <mat-dialog-content class="uf__body">
+    <div class="uf__row">
+      <mat-form-field appearance="outline" class="uf__field">
+        <mat-label>User ID</mat-label>
+        <input matInput formControlName="userId" autocomplete="off" placeholder="e.g. neha.k" />
+        <mat-icon matPrefix fontIcon="badge"></mat-icon>
+        <mat-error *ngIf="hasError('userId', 'required')">User ID is required.</mat-error>
+        <mat-error *ngIf="hasError('userId', 'minlength')">At least 3 characters.</mat-error>
+        <mat-error *ngIf="hasError('userId', 'pattern')">Letters, digits, dot, dash, underscore only.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="uf__field">
+        <mat-label>Full name</mat-label>
+        <input matInput formControlName="fullName" autocomplete="name" />
+        <mat-icon matPrefix fontIcon="person"></mat-icon>
+        <mat-error *ngIf="hasError('fullName', 'required')">Full name is required.</mat-error>
+        <mat-error *ngIf="hasError('fullName', 'minlength')">Too short.</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="uf__field">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="email" />
+      <mat-icon matPrefix fontIcon="mail"></mat-icon>
+      <mat-error *ngIf="hasError('email', 'required')">Email is required.</mat-error>
+      <mat-error *ngIf="hasError('email', 'email')">Invalid email format.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="uf__field">
+      <mat-label>{{ mode === 'edit' ? 'New password (optional)' : 'Password' }}</mat-label>
+      <input
+        matInput
+        [type]="hidePassword() ? 'password' : 'text'"
+        formControlName="password"
+        autocomplete="new-password"
+      />
+      <mat-icon matPrefix fontIcon="lock"></mat-icon>
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="togglePassword()"
+        [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+      >
+        <mat-icon [fontIcon]="hidePassword() ? 'visibility' : 'visibility_off'"></mat-icon>
+      </button>
+      <mat-error *ngIf="hasError('password', 'required')">Password is required.</mat-error>
+      <mat-error *ngIf="hasError('password', 'minlength')">At least 8 characters.</mat-error>
+      <mat-error *ngIf="hasError('password', 'pattern')">
+        Must include upper, lower, and a digit.
+      </mat-error>
+    </mat-form-field>
+
+    <div class="uf__row">
+      <mat-form-field appearance="outline" class="uf__field">
+        <mat-label>Role</mat-label>
+        <mat-select formControlName="role">
+          <mat-option value="ADMIN">
+            <mat-icon class="uf__opt-icon" fontIcon="shield_person"></mat-icon> Administrator
+          </mat-option>
+          <mat-option value="USER">
+            <mat-icon class="uf__opt-icon" fontIcon="person"></mat-icon> General User
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="uf__field">
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="status">
+          <mat-option value="ACTIVE">Active</mat-option>
+          <mat-option value="INACTIVE">Inactive</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="uf__actions">
+    <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      [disabled]="submitting()"
+    >
+      <ng-container *ngIf="!submitting(); else loading">
+        <mat-icon [fontIcon]="mode === 'create' ? 'add' : 'save'"></mat-icon>
+        <span>{{ mode === 'create' ? 'Add user' : 'Save changes' }}</span>
+      </ng-container>
+      <ng-template #loading>
+        <mat-progress-spinner mode="indeterminate" diameter="18" strokeWidth="3"></mat-progress-spinner>
+        <span>Saving…</span>
+      </ng-template>
+    </button>
+  </mat-dialog-actions>
+</form>

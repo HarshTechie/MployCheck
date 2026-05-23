@@ -1,0 +1,40 @@
+<vf-glass-card [ariaLabel]="label">
+  <div class="stat" [attr.data-accent]="accent">
+    <header class="stat__head">
+      <span class="stat__icon">
+        <mat-icon [fontIcon]="icon"></mat-icon>
+      </span>
+      <span class="stat__label">{{ label }}</span>
+    </header>
+
+    <div class="stat__body">
+      <ng-container *ngIf="!loading(); else loadingTpl">
+        <h3 class="stat__value">{{ formattedValue() }}</h3>
+        <span class="stat__delta" [attr.data-trend]="trend()" *ngIf="formattedDelta()">
+          <mat-icon
+            [fontIcon]="
+              trend() === 'up' ? 'trending_up' : trend() === 'down' ? 'trending_down' : 'trending_flat'
+            "
+          ></mat-icon>
+          {{ formattedDelta() }}
+          <small>vs last week</small>
+        </span>
+      </ng-container>
+      <ng-template #loadingTpl>
+        <vf-skeleton width="80px" height="28px" radius="10px"></vf-skeleton>
+        <vf-skeleton width="120px" height="14px" radius="6px"></vf-skeleton>
+      </ng-template>
+    </div>
+
+    <svg class="stat__spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient [attr.id]="'g-' + accent" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="currentColor" stop-opacity="0.45"></stop>
+          <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <path *ngIf="sparkPath() as p" [attr.d]="p + ' L120,36 L0,36 Z'" [attr.fill]="'url(#g-' + accent + ')'"></path>
+      <path *ngIf="sparkPath() as p" [attr.d]="p" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+    </svg>
+  </div>
+</vf-glass-card>

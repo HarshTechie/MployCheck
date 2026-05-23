@@ -1,0 +1,169 @@
+<vf-glass-card [flush]="true" ariaLabel="Records">
+  <div class="rt">
+    <header class="rt__head">
+      <div class="rt__title">
+        <h2>Recent records</h2>
+        <span class="rt__count" *ngIf="!loading">{{ total }} total</span>
+      </div>
+
+      <div class="rt__filters">
+        <div class="rt__search">
+          <mat-icon fontIcon="search"></mat-icon>
+          <input
+            type="search"
+            [formControl]="searchControl"
+            placeholder="Search by title, owner, category…"
+            aria-label="Search records"
+          />
+        </div>
+        <mat-form-field appearance="outline" class="rt__status">
+          <mat-label>Status</mat-label>
+          <mat-select [formControl]="statusControl">
+            <mat-option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </header>
+
+    <div class="rt__table-wrap">
+      <table
+        mat-table
+        [dataSource]="loading ? skeletonRows : records"
+        [trackBy]="trackById"
+        class="rt__table"
+      >
+        <!-- Owner -->
+        <ng-container matColumnDef="owner">
+          <th mat-header-cell *matHeaderCellDef>Owner</th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container *ngIf="!loading; else skOwner">
+              <div class="owner">
+                <span class="owner__avatar">{{ row.ownerName | initials }}</span>
+                <div class="owner__meta">
+                  <span class="owner__name">{{ row.ownerName }}</span>
+                  <span class="owner__email" *ngIf="row.ownerEmail">{{ row.ownerEmail }}</span>
+                </div>
+              </div>
+            </ng-container>
+            <ng-template #skOwner>
+              <div class="owner">
+                <vf-skeleton width="36px" height="36px" radius="10px"></vf-skeleton>
+                <div class="owner__meta">
+                  <vf-skeleton width="120px" height="12px"></vf-skeleton>
+                  <vf-skeleton width="80px" height="10px"></vf-skeleton>
+                </div>
+              </div>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Title -->
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Title</th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container *ngIf="!loading; else sk"><span class="cell-strong">{{ row.title }}</span></ng-container>
+            <ng-template #sk><vf-skeleton width="180px" height="12px"></vf-skeleton></ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Category -->
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef>Category</th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container *ngIf="!loading; else sk">
+              <span class="tag">{{ row.category }}</span>
+            </ng-container>
+            <ng-template #sk><vf-skeleton width="80px" height="20px" radius="999px"></vf-skeleton></ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Status -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container *ngIf="!loading; else sk">
+              <span class="status" [attr.data-tone]="statusTone(row.status)">
+                <span class="status__dot" aria-hidden="true"></span>
+                {{ row.status | titlecase }}
+              </span>
+            </ng-container>
+            <ng-template #sk><vf-skeleton width="80px" height="22px" radius="999px"></vf-skeleton></ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Updated -->
+        <ng-container matColumnDef="updatedAt">
+          <th mat-header-cell *matHeaderCellDef>Last update</th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container *ngIf="!loading; else sk">
+              <span class="cell-muted">{{ row.updatedAt | timeAgo }}</span>
+            </ng-container>
+            <ng-template #sk><vf-skeleton width="70px" height="12px"></vf-skeleton></ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="rt__actions-h"></th>
+          <td mat-cell *matCellDef="let row" class="rt__actions-c">
+            <ng-container *ngIf="!loading">
+              <button
+                mat-icon-button
+                [matMenuTriggerFor]="rowMenu"
+                aria-label="Row actions"
+                matTooltip="More"
+              >
+                <mat-icon fontIcon="more_horiz"></mat-icon>
+              </button>
+              <mat-menu #rowMenu="matMenu" xPosition="before">
+                <button mat-menu-item (click)="view.emit(row)">
+                  <mat-icon fontIcon="visibility"></mat-icon><span>View</span>
+                </button>
+                <button *ngIf="canEdit(row)" mat-menu-item (click)="edit.emit(row)">
+                  <mat-icon fontIcon="edit"></mat-icon><span>Edit</span>
+                </button>
+                <button *ngIf="canDelete(row)" mat-menu-item (click)="remove.emit(row)">
+                  <mat-icon fontIcon="delete_outline"></mat-icon><span>Delete</span>
+                </button>
+              </mat-menu>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="rt__row"></tr>
+      </table>
+
+      <!-- Fresh-state empty: user has no records at all, no filters applied. -->
+      <vf-empty-state
+        *ngIf="!loading && records.length === 0 && isUnfiltered()"
+        [title]="'Welcome, ' + firstName() + ' 👋'"
+        message="You don't have any records yet. Submit your first one to start the verification flow."
+        icon="rocket_launch"
+      >
+        <button mat-flat-button color="primary" type="button" (click)="create.emit()">
+          <mat-icon fontIcon="add"></mat-icon>
+          <span>Submit your first record</span>
+        </button>
+      </vf-empty-state>
+
+      <!-- Filtered empty: user IS searching/filtering but nothing matches. -->
+      <vf-empty-state
+        *ngIf="!loading && records.length === 0 && !isUnfiltered()"
+        title="No records match"
+        message="Try clearing filters or searching with a different keyword."
+        icon="search_off"
+      ></vf-empty-state>
+    </div>
+
+    <mat-paginator
+      class="rt__paginator"
+      [length]="total"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="[5, 10, 20, 50]"
+      (page)="page.emit($event)"
+      showFirstLastButtons
+    ></mat-paginator>
+  </div>
+</vf-glass-card>

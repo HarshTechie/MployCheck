@@ -1,0 +1,68 @@
+<section class="pp" *ngIf="user() as u">
+  <vf-page-header
+    eyebrow="Account"
+    title="Profile"
+    subtitle="Your workspace identity and session information."
+  ></vf-page-header>
+
+  <div class="pp__grid">
+    <vf-glass-card ariaLabel="Identity">
+      <div class="card-head">
+        <span class="card-head__avatar" [attr.data-role]="u.role">
+          <img *ngIf="u.avatarUrl; else inits" [src]="u.avatarUrl" [alt]="u.fullName" />
+          <ng-template #inits>{{ u.fullName | initials }}</ng-template>
+        </span>
+        <div class="card-head__meta">
+          <h2>{{ u.fullName }}</h2>
+          <p>{{ u.email }}</p>
+          <span class="card-head__chip" [attr.data-role]="u.role">
+            <mat-icon [fontIcon]="u.role === 'ADMIN' ? 'shield_person' : 'person'"></mat-icon>
+            {{ u.role === 'ADMIN' ? 'Administrator' : 'General User' }}
+          </span>
+        </div>
+      </div>
+
+      <mat-divider class="card-divider"></mat-divider>
+
+      <dl class="kv">
+        <div class="kv__row">
+          <dt><mat-icon fontIcon="badge"></mat-icon> User ID</dt>
+          <dd><code>{{ u.userId }}</code></dd>
+        </div>
+        <div class="kv__row">
+          <dt><mat-icon fontIcon="mail"></mat-icon> Email</dt>
+          <dd>{{ u.email }}</dd>
+        </div>
+        <div class="kv__row" *ngIf="u.lastLoginAt">
+          <dt><mat-icon fontIcon="schedule"></mat-icon> Last login</dt>
+          <dd>{{ u.lastLoginAt | timeAgo }}</dd>
+        </div>
+        <div class="kv__row">
+          <dt><mat-icon fontIcon="fingerprint"></mat-icon> Internal ID</dt>
+          <dd><code class="muted">{{ u.id }}</code></dd>
+        </div>
+      </dl>
+    </vf-glass-card>
+
+    <vf-glass-card ariaLabel="Security">
+      <h3>Security</h3>
+      <p class="muted">Manage how you sign in to VerifyFlow.</p>
+
+      <div class="action">
+        <div>
+          <strong>Change password</strong>
+          <small>Update your sign-in password. You'll be signed out after the change.</small>
+        </div>
+        <button mat-stroked-button disabled>Coming soon</button>
+      </div>
+
+      <div class="action">
+        <div>
+          <strong>Active sessions</strong>
+          <small>Sign out from all other devices currently using this account.</small>
+        </div>
+        <button mat-stroked-button disabled>Coming soon</button>
+      </div>
+    </vf-glass-card>
+  </div>
+</section>
